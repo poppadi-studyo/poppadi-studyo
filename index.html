@@ -1972,7 +1972,10 @@ async function _webAppWriteRaw(action, payload, _attempt) {
   try {
     data = await res.json();
   } catch(_) {
-    return { success: true };
+    // Unreadable reply: could be a landed write with a lost body, or a Google HTML page
+    // (sign-in / quota / bad deployment) where NOTHING was saved. Flag it so callers that
+    // can verify (status changes) check the Sheet instead of trusting it.
+    return { success: true, _unverified: true };
   }
   if (!data.success) throw new Error(data.error || 'Web App returned error');
   return data;
@@ -2101,6 +2104,7 @@ function friendlyErr(msg) {
   if (/^LOCKED/i.test(m))        return th ? 'เดือนนี้ถูกล็อกแล้ว — ปลดล็อกด้วย PIN ก่อน' : 'That month is locked — unlock it with the PIN first';
   if (/^POOL_EXCEEDED/i.test(m)) return th ? 'ชั่วโมงที่ชำระครบแล้ว' : 'All paid hours are already used';
   if (/Unknown action/i.test(m)) return th ? 'ต้องอัปเดต Apps Script ก่อน (วางไฟล์ poppadi_FULL_v5_8.gs)' : 'Apps Script needs the v5.8 update first (paste poppadi_FULL_v5_8.gs)';
+  if (/^NOT_SAVED/i.test(m))     return th ? 'ไม่ได้บันทึกลงชีต — ตรวจสอบการเชื่อมต่อแล้วกดลองใหม่' : 'Not saved to the Sheet - check the connection and tap Retry';
   if (/^DUPLICATE/i.test(m))     return th ? 'คาบนี้ถูกบันทึกไว้แล้ว' : 'Already saved';
   if (/Session not found|Course not found/i.test(m)) return th ? 'ไม่พบข้อมูลในชีต — ลองรีเฟรชหน้าแล้วทำใหม่' : 'Not found in the sheet — refresh the page and try again';
   if (/enrollment is cancelled/i.test(m)) return th ? 'การลงทะเบียนนี้ถูกยกเลิกแล้ว' : 'This enrollment is cancelled';
@@ -2182,6 +2186,7 @@ async function persistStatuses(ids, newStatus, forceOverride, onProgress) {
   const override = (sessionUnlocked || forceOverride) ? { override: true } : {};
   const email = currentUser && currentUser.email;
   const failed = new Map();
+  const unverified = new Set();   // ids whose Apps Script reply was unreadable — must be checked in the Sheet
   const total = ids.length;
   let done = 0;
   const mark = (id, ok, err) => { done++; if (!ok) failed.set(id, err || 'Failed'); if (onProgress) onProgress(Math.min(done, total), total); };
@@ -2204,12 +2209,25 @@ async function persistStatuses(ids, newStatus, forceOverride, onProgress) {
   for (let i = 0; i < remaining.length; i++) {
     const id = remaining[i];
     try {
-      await writeRobust('updateSessionStatus', { sessionId: id, newStatus, userEmail: email, ...override }, 3);
+      const wr = await writeRobust('updateSessionStatus', { sessionId: id, newStatus, userEmail: email, ...override }, 3);
+      if (wr && wr._unverified) unverified.add(id);
       mark(id, true);
     } catch (e) {
       /^DUPLICATE/i.test(e.message) ? mark(id, true) : mark(id, false, e.message);
     }
     if (i < remaining.length - 1) await ppSleep(250);
+  }
+  // Unreadable replies: only count as saved if the Sheet really shows the new status
+  if (unverified.size) {
+    let pend = new Set(unverified);
+    for (let attempt = 0; attempt < 2 && pend.size; attempt++) {
+      if (attempt) await ppSleep(1500);
+      try {
+        const rows = parseSheet(await fetchSheet('Sessions!A:T'));
+        rows.forEach(r => { if (pend.has(r.session_id) && r.status === newStatus) pend.delete(r.session_id); });
+      } catch (_) { break; }   // can't read the Sheet: fall through and treat the rest as not saved
+    }
+    pend.forEach(id => failed.set(id, 'NOT_SAVED: the server reply was unreadable and the Sheet was not updated'));
   }
   // Don't trust a failure message: a write may have landed and only the reply was lost
   if (failed.size) {
@@ -11290,7 +11308,7 @@ function downloadSchedulePDF() {
 // ─── INIT ─────────────────────────────────────────────────
 function onAppReady() {
   // Clear cache once to force fresh subject data load
-  const cacheVersion = '6.1';
+  const cacheVersion = '6.2';
   if (localStorage.getItem('poppadi_cache_ver') !== cacheVersion) {
     localStorage.removeItem(CACHE_KEY);
     localStorage.setItem('poppadi_cache_ver', cacheVersion);
