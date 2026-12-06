@@ -798,6 +798,48 @@
       transition: none !important;
     }
   }
+  /* ── Availability page ── */
+  .av-row { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; margin-bottom:14px; }
+  .av-l { font-size:12px; color:var(--text3); width:92px; flex:none; }
+  .av-seg { display:inline-flex; }
+  .av-seg button, .av-dt, .av-pre button, .av-ch button { font-family:'DM Sans',sans-serif; font-size:13px; color:var(--text); background:var(--surface); border:1px solid var(--border-strong); cursor:pointer; white-space:nowrap; min-height:34px; padding:6px 12px; transition:transform .1s ease-out, background .12s; }
+  .av-seg button { margin-right:-1px; border-radius:0; }
+  .av-seg button:first-child { border-radius:8px 0 0 8px; }
+  .av-seg button:last-child { border-radius:0 8px 8px 0; margin-right:0; }
+  .av-seg button[aria-pressed="true"] { background:var(--teal-bg); color:#0F6E56; border-color:var(--teal); position:relative; z-index:1; }
+  .av-dt { border-radius:8px; display:flex; flex-direction:column; align-items:flex-start; min-width:140px; padding:5px 12px; text-align:left; }
+  .av-dt small { font-size:11px; color:var(--text3); line-height:1.2; }
+  .av-dt b { font-weight:500; }
+  .av-dt.act { border-color:var(--teal); box-shadow:0 0 0 2px var(--teal-bg); }
+  .av-seg button:hover, .av-dt:hover, .av-pre button:hover, .av-ch button:hover { background:var(--surface2); }
+  .av-seg button[aria-pressed="true"]:hover { background:var(--teal-bg); }
+  .av-seg button:active, .av-dt:active, .av-pre button:active, .av-ch button:active, .av-d:active { transform:scale(.97); }
+  .av-seg button:focus-visible, .av-dt:focus-visible, .av-pre button:focus-visible, .av-ch button:focus-visible, .av-d:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
+  .av-cal { background:var(--surface); border:1px solid var(--border-strong); border-radius:12px; padding:12px; width:296px; max-width:100%; margin:0 0 14px; }
+  .av-ct { font-size:12px; color:#0F6E56; font-weight:500; margin-bottom:6px; }
+  .av-ch { display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; }
+  .av-ch b { font-weight:500; }
+  .av-g { display:grid; grid-template-columns:repeat(7,1fr); gap:2px; text-align:center; }
+  .av-g .h { font-size:11px; color:var(--text3); padding:4px 0; }
+  .av-d { position:relative; height:36px; border-radius:8px; border:0; background:transparent; color:var(--text); font-family:'DM Sans',sans-serif; font-size:13px; padding:0; cursor:pointer; transition:transform .1s ease-out, background .12s; }
+  .av-d:hover:not(:disabled) { background:var(--surface2); }
+  .av-d:disabled { color:var(--text3); opacity:.5; cursor:not-allowed; text-decoration:line-through; }
+  .av-d.in { background:var(--teal-bg); border-radius:0; color:#0F6E56; }
+  .av-d.e { background:var(--teal); color:#fff; border-radius:8px; }
+  .av-d i { position:absolute; bottom:4px; left:50%; width:4px; height:4px; margin-left:-2px; border-radius:50%; background:var(--teal); }
+  .av-d.e i { background:#fff; }
+  .av-d.nf i { display:none; }
+  .av-pre { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+  .av-pre button { border-radius:8px; font-size:12px; min-height:28px; padding:3px 10px; }
+  .av-note { font-size:12px; color:var(--text2); }
+  .av-wed { display:flex; gap:10px; align-items:flex-start; background:var(--amber-bg); border-radius:8px; padding:10px 12px; cursor:pointer; flex:1; min-width:220px; }
+  .av-wed input { margin-top:3px; }
+  .av-wed .t { font-weight:500; color:#633806; font-size:13px; }
+  .av-wed .s { font-size:12px; color:#854F0B; }
+  #av-out { width:100%; min-height:220px; resize:vertical; font-family:'DM Sans',sans-serif; font-size:14px; line-height:1.65; color:var(--text); background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:14px 16px; box-sizing:border-box; }
+  #av-out:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
+  .av-warn { background:var(--amber-bg); color:#854F0B; border-radius:8px; padding:8px 12px; font-size:12px; margin-bottom:10px; display:none; }
+  @media (prefers-reduced-motion: reduce) { .av-seg button, .av-dt, .av-d, .av-pre button, .av-ch button { transition:none; } .av-seg button:active, .av-dt:active, .av-d:active, .av-pre button:active, .av-ch button:active { transform:none; } }
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -851,6 +893,10 @@
       <button class="nav-item" onclick="showPage('makeup', this)">
         <span class="nav-icon">↺</span>
         <span data-en="Makeup classes" data-th="ชั่วโมงชดเชย">Makeup classes</span>
+      </button>
+      <button class="nav-item" onclick="showPage('availability', this)">
+        <span class="nav-icon">◷</span>
+        <span data-en="Availability" data-th="เวลาว่าง">Availability</span>
       </button>
       <button class="nav-item" onclick="showPage('tutors', this)">
         <span class="nav-icon">◈</span>
@@ -1883,6 +1929,46 @@
     </div>
 
     <!-- AUDIT LOG -->
+    <div class="page" id="page-availability">
+      <div class="page-header">
+        <div>
+          <div class="page-title" data-en="Availability" data-th="เวลาว่าง">Availability</div>
+          <div class="page-sub" data-en="Make a message with Steven's free times to send to parents and students" data-th="สร้างข้อความเวลาว่างของครูสตีเวนเพื่อส่งให้ผู้ปกครองและนักเรียน">Make a message with Steven's free times to send to parents and students</div>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="av-row"><span class="av-l" data-en="Slot length" data-th="ความยาวคลาส">Slot length</span>
+            <span class="av-seg" role="group" aria-label="Slot length"><button id="av-L1" aria-pressed="true" onclick="avSet('L',1)" data-en="1 hour" data-th="1 ชั่วโมง">1 hour</button><button id="av-L2" aria-pressed="false" onclick="avSet('L',2)" data-en="2 hours" data-th="2 ชั่วโมง">2 hours</button></span>
+          </div>
+          <div class="av-row" style="margin-bottom:4px"><span class="av-l" data-en="Period" data-th="ช่วงวันที่">Period</span>
+            <button class="av-dt" id="av-bf" onclick="avOpen('s')" aria-expanded="false"><small data-en="From" data-th="ตั้งแต่">From</small><b id="av-tf"></b></button>
+            <span aria-hidden="true" style="color:var(--text3)">→</span>
+            <button class="av-dt" id="av-bt" onclick="avOpen('e')" aria-expanded="false"><small data-en="To" data-th="ถึง">To</small><b id="av-tt"></b></button>
+          </div>
+          <div class="av-row"><span class="av-l"></span><span class="av-note" id="av-earliest"></span></div>
+          <div id="av-cal" class="av-cal" style="display:none"></div>
+          <div class="av-row"><span class="av-l" data-en="Message language" data-th="ภาษาข้อความ">Message language</span>
+            <span class="av-seg" role="group" aria-label="Message language"><button id="av-GE" aria-pressed="true" onclick="avSet('G','E')">English</button><button id="av-GT" aria-pressed="false" onclick="avSet('G','T')">ภาษาไทย</button></span>
+          </div>
+          <div class="av-row"><span class="av-l" data-en="Format" data-th="รูปแบบ">Format</span>
+            <span class="av-seg" role="group" aria-label="Format"><button id="av-FA" aria-pressed="true" onclick="avSet('F','A')" data-en="By day" data-th="แยกตามวัน">By day</button><button id="av-FB" aria-pressed="false" onclick="avSet('F','B')" data-en="Numbered" data-th="เลือกเป็นเลข">Numbered</button></span>
+          </div>
+          <div class="av-row"><span class="av-l" data-en="Priority" data-th="เวลาพิเศษ">Priority</span>
+            <label class="av-wed"><input type="checkbox" id="av-wed" onchange="avSet('wed',this.checked)"><span><span class="t" data-en="Include Wed 17.00 - 19.00" data-th="รวมวันพุธ 17.00 - 19.00">Include Wed 17.00 - 19.00</span><br><span class="s" data-en="Kept for priority students and group classes. Leave off for regular offers." data-th="เก็บไว้สำหรับนักเรียนพิเศษและคลาสกลุ่ม ปิดไว้สำหรับข้อเสนอทั่วไป">Kept for priority students and group classes. Leave off for regular offers.</span></span></label>
+          </div>
+          <div class="av-row" style="margin-bottom:0"><span class="av-l"></span><button class="btn btn-primary" id="av-gen" onclick="avGenerate()" data-en="Generate" data-th="สร้างข้อความ">Generate</button><span class="av-note" id="av-updated"></span></div>
+        </div>
+        <div>
+          <p style="font-size:12px;color:var(--text3);margin:0 0 8px" data-en="Message (you can edit it before copying)" data-th="ข้อความ (แก้ไขได้ก่อนคัดลอก)">Message (you can edit it before copying)</p>
+          <div class="av-warn" id="av-warn"></div>
+          <textarea id="av-out" aria-label="Availability message" spellcheck="false"></textarea>
+          <div class="av-row" style="margin:10px 0 0"><button class="btn" onclick="avCopy()" data-en="Copy text" data-th="คัดลอกข้อความ">Copy text</button><span class="av-note" id="av-count"></span></div>
+          <p class="av-note" style="margin-top:12px" data-en="Offers only free, unbooked times at least 48 hours from now. Names are never included." data-th="เสนอเฉพาะเวลาที่ว่างและไม่มีนัด ห่างจากตอนนี้อย่างน้อย 48 ชั่วโมง ไม่มีชื่อนักเรียนในข้อความ">Offers only free, unbooked times at least 48 hours from now. Names are never included.</p>
+        </div>
+      </div>
+    </div>
+
     <div class="page" id="page-audit">
       <div class="page-header">
         <div>
@@ -11305,10 +11391,230 @@ function downloadSchedulePDF() {
   }
 }
 
+// ─── AVAILABILITY (free-time message for parents / students) ───────────
+// Free = SlotsFree tab (published by the AJ.STEVEN script: white/blank cells, not black/booked)
+// minus Poppadi sessions for AVAIL_TUTOR in DATA.sessions (true time overlap).
+// Never offers anything starting within AVAIL_MIN_NOTICE_H hours. Wednesday only if ticked, 17:00-19:00 only.
+const AVAIL_TUTOR = 'T002';
+const AVAIL_MIN_NOTICE_H = 48;
+const AVAIL_2H = [8, 10, 13, 15, 17];
+const AVAIL_1H = [8, 9, 10, 11, 13, 14, 15, 16, 17, 18];
+const AV = { sf: null, L: 1, G: 'E', F: 'A', wed: false, mode: 's', s0: 0, s1: 0, vy: 0, vm: 0, ek: 0, em: 0, loaded: false };
+const AV_WD = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const AV_TW = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัส','ศุกร์','เสาร์'];
+const AV_MN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const AV_TM = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+
+function avL(en, th) { return lang === 'th' ? th : en; }
+function avBkk(ms) {
+  const p = {};
+  new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+    .formatToParts(new Date(ms)).forEach(x => { p[x.type] = x.value; });
+  return { y: +p.year, m: +p.month, d: +p.day, h: +p.hour, mi: +p.minute };
+}
+function avKey(y, m, d) { return y * 10000 + m * 100 + d; }
+function avDate(k) { return new Date(Date.UTC(Math.floor(k / 10000), Math.floor(k / 100) % 100 - 1, k % 100)); }
+function avAdd(k, n) { const x = avDate(k); x.setUTCDate(x.getUTCDate() + n); return x.getUTCFullYear() * 10000 + (x.getUTCMonth() + 1) * 100 + x.getUTCDate(); }
+function avStr(k) { const x = avDate(k); return x.getUTCFullYear() + '-' + String(x.getUTCMonth() + 1).padStart(2, '0') + '-' + String(x.getUTCDate()).padStart(2, '0'); }
+function avEarliest() {
+  const e = avBkk(Date.now() + AVAIL_MIN_NOTICE_H * 3600000);
+  AV.ek = avKey(e.y, e.m, e.d); AV.em = e.h * 60 + e.mi;
+}
+function avLab(k, th) {
+  const x = avDate(k), y = x.getUTCFullYear(), cy = avBkk(Date.now()).y;
+  if (th) return 'วัน' + AV_TW[x.getUTCDay()] + 'ที่ ' + x.getUTCDate() + ' ' + AV_TM[x.getUTCMonth()] + (y !== cy ? ' ' + (y + 543) : '');
+  return AV_WD[x.getUTCDay()] + ' ' + x.getUTCDate() + ' ' + AV_MN[x.getUTCMonth()] + (y !== cy ? ' ' + y : '');
+}
+function avTime(h) { return h + '.00'; }
+function avRange(z) { return avTime(z[0]) + ' - ' + avTime(z[1]); }
+
+async function avLoadSheet() {
+  const rows = await fetchSheet('SlotsFree!A:D');
+  const sf = {};
+  let upd = '';
+  rows.slice(1).forEach(r => {
+    if (!r[0]) return;
+    sf[String(r[0]).trim()] = { mask: String(r[1] || ''), maskWed: String(r[2] || '') };
+    if (r[3] && String(r[3]) > upd) upd = String(r[3]);
+  });
+  AV.sf = sf; AV.updated = upd; AV.loaded = true;
+}
+function avBusyMap() {
+  const m = {};
+  (DATA.sessions || []).forEach(s => {
+    if (s.tutor_id !== AVAIL_TUTOR) return;
+    if (s.status === 'Cancelled' || s.status === 'Voided') return;
+    const d = normDate(s), st = normTime(s.start_time);
+    if (!d || !st) return;
+    const a = (+st.slice(0, 2)) * 60 + (+st.slice(3, 5));
+    const et = normTime(s.end_time);
+    let e = et ? (+et.slice(0, 2)) * 60 + (+et.slice(3, 5)) : 0;
+    if (e <= a) e = a + Math.round((parseFloat(s.hours) || 1) * 60);
+    (m[d] = m[d] || []).push([a, e]);
+  });
+  return m;
+}
+function avSlotsFor(k, busy) {
+  const r = AV.sf && AV.sf[avStr(k)];
+  if (!r) return [];
+  const w = avDate(k).getUTCDay();
+  let mask = r.mask, lo = 0;
+  if (w === 3) { if (!AV.wed) return []; mask = r.maskWed; lo = 17; }
+  const starts = AV.L === 2 ? AVAIL_2H : AVAIL_1H;
+  const out = [];
+  starts.forEach(h => {
+    const e = h + AV.L;
+    if (h < lo || e > 19) return;
+    for (let q = (h - 7) * 2; q < (e - 7) * 2; q++) { if (mask.charAt(q) !== '1') return; }
+    if (k < AV.ek || (k === AV.ek && h * 60 < AV.em)) return;
+    const a = h * 60, b = e * 60;
+    if ((busy[avStr(k)] || []).some(x => x[0] < b && x[1] > a)) return;
+    out.push([h, e]);
+  });
+  return out;
+}
+function avDays() {
+  const busy = avBusyMap(), out = [];
+  for (let k = AV.s0; k <= AV.s1; k = avAdd(k, 1)) {
+    const s = avSlotsFor(k, busy);
+    if (s.length) out.push({ k, s });
+  }
+  return out;
+}
+function avBuildText() {
+  const th = AV.G === 'T', D = avDays();
+  if (!AV.loaded) return '';
+  if (!D.length) return th ? 'ไม่มีเวลาว่างในช่วงที่เลือก ลองขยายวันที่สิ้นสุด' : 'No free times in this period. Try a later end date.';
+  let t = '';
+  if (AV.F === 'A') {
+    t = th ? 'สวัสดีค่ะ ช่วงเวลาว่างสำหรับคลาส ' + AV.L + ' ชั่วโมง:\n\n' : 'Hi! Here are the times available for a ' + AV.L + '-hour class:\n\n';
+    D.forEach(x => { t += avLab(x.k, th) + '\n   ' + x.s.map(avRange).join(',  ') + '\n\n'; });
+    t += th ? 'ถ้าสะดวกวัน/เวลาไหน ตอบกลับมาได้เลยค่ะ' : 'Reply with the day and time that suits you and we will confirm.';
+  } else {
+    let n = 1;
+    t = th ? 'เวลาว่าง (' + AV.L + ' ชม.) ตอบกลับเป็นตัวเลขได้เลยค่ะ\n\n' : 'Available ' + AV.L + '-hour slots. Reply with a number:\n\n';
+    D.forEach(x => { x.s.forEach(z => { t += n + '. ' + avLab(x.k, th) + ', ' + avRange(z) + '\n'; n++; }); });
+    t += '\n' + (th ? 'เช่น "2" หรือ "2 และ 5" ถ้าอยากได้หลายครั้งค่ะ' : 'Reply "2", or "2 and 5" for more than one.');
+  }
+  return t;
+}
+function avRender() {
+  const out = document.getElementById('av-out');
+  if (!out) return;
+  out.value = avBuildText();
+  out.style.height = 'auto';
+  out.style.height = Math.max(220, out.scrollHeight + 4) + 'px';
+  const D = AV.loaded ? avDays() : [];
+  const n = D.reduce((a, x) => a + x.s.length, 0);
+  document.getElementById('av-count').textContent = n ? n + avL(' slots offered', ' ช่วงเวลา') : '';
+  document.getElementById('av-tf').textContent = avLab(AV.s0, false);
+  document.getElementById('av-tt').textContent = avLab(AV.s1, false);
+  const open = document.getElementById('av-cal').style.display !== 'none';
+  ['s', 'e'].forEach(m => {
+    const b = document.getElementById(m === 's' ? 'av-bf' : 'av-bt');
+    b.classList.toggle('act', open && AV.mode === m);
+    b.setAttribute('aria-expanded', open && AV.mode === m ? 'true' : 'false');
+  });
+  const e = Math.floor(AV.em / 60) + '.' + String(AV.em % 60).padStart(2, '0');
+  document.getElementById('av-earliest').innerHTML = avL('Earliest start: ', 'เริ่มได้เร็วสุด: ') + '<b>' + avLab(AV.ek, false) + ', ' + e + '</b> ' + avL('(48 hours from now)', '(อีก 48 ชั่วโมงจากตอนนี้)');
+  avShowUpdated();
+}
+function avShowUpdated() {
+  const u = document.getElementById('av-updated'), w = document.getElementById('av-warn');
+  if (!AV.updated) { u.textContent = ''; w.style.display = 'none'; return; }
+  const hm = AV.updated.slice(11, 16).replace(':', '.');
+  u.textContent = avL('Sheet updated ', 'ชีตอัปเดต ') + hm;
+  const m = AV.updated.match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/);
+  let age = 0;
+  if (m) { age = (Date.now() - (Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4] - 7, +m[5]))) / 60000; }
+  if (age > 30) { w.style.display = 'block'; w.textContent = avL('The sheet data is ' + Math.round(age) + ' minutes old. It normally refreshes every 5 minutes. Check the AJ.STEVEN script trigger before sending.', 'ข้อมูลชีตเก่า ' + Math.round(age) + ' นาที ปกติอัปเดตทุก 5 นาที โปรดตรวจสอบ trigger ก่อนส่ง'); }
+  else w.style.display = 'none';
+}
+function avSavePrefs() { try { localStorage.setItem('poppadi_av_prefs', JSON.stringify({ L: AV.L, G: AV.G, F: AV.F })); } catch (e) {} }
+function avSet(a, v) {
+  if (a === 'wed') { AV.wed = !!v; }
+  else {
+    AV[a] = v;
+    const ids = { L: ['L1', 'L2'], G: ['GE', 'GT'], F: ['FA', 'FB'] }[a];
+    ids.forEach(i => document.getElementById('av-' + i).setAttribute('aria-pressed', i === a + v ? 'true' : 'false'));
+    avSavePrefs();
+    if (a === 'L' && document.getElementById('av-cal').style.display !== 'none') avCal();
+  }
+  avRender();
+}
+function avCal() {
+  const first = new Date(Date.UTC(AV.vy, AV.vm, 1)), off = (first.getUTCDay() + 6) % 7, n = new Date(Date.UTC(AV.vy, AV.vm + 1, 0)).getUTCDate();
+  const busy = avBusyMap(), th = lang === 'th';
+  let h = '<div class="av-ct">' + (AV.mode === 's' ? avL('Choose the start date', 'เลือกวันเริ่มต้น') : avL('Choose the end date', 'เลือกวันสิ้นสุด')) + '</div>';
+  h += '<div class="av-ch"><button onclick="avMove(-1)" aria-label="' + avL('Previous month', 'เดือนก่อน') + '">‹</button><b>' + AV_MN[AV.vm] + ' ' + AV.vy + '</b><button onclick="avMove(1)" aria-label="' + avL('Next month', 'เดือนถัดไป') + '">›</button></div><div class="av-g">';
+  ['M', 'T', 'W', 'T', 'F', 'S', 'S'].forEach(x => { h += '<span class="h">' + x + '</span>'; });
+  for (let i = 0; i < off; i++) h += '<span></span>';
+  for (let d = 1; d <= n; d++) {
+    const k = avKey(AV.vy, AV.vm + 1, d);
+    const dis = k < AV.ek || (AV.mode === 'e' && k < AV.s0);
+    let c = 'av-d';
+    if (k >= AV.s0 && k <= AV.s1) c += ' in';
+    if (k === AV.s0 || k === AV.s1) c += ' e';
+    if (dis || !avSlotsFor(k, busy).length) c += ' nf';
+    h += '<button class="' + c + '" ' + (dis ? 'disabled ' : '') + 'onclick="avPick(' + k + ')" aria-label="' + avLab(k, false) + (dis ? ', ' + avL('not available', 'เลือกไม่ได้') : '') + '">' + d + '<i></i></button>';
+  }
+  h += '</div><div class="av-pre"><button onclick="avPreset(6)">' + avL('Next 7 days', '7 วันถัดไป') + '</button><button onclick="avPreset(13)">' + avL('Next 2 weeks', '2 สัปดาห์') + '</button><button onclick="avPreset(27)">' + avL('Next 4 weeks', '4 สัปดาห์') + '</button></div>';
+  h += '<div class="av-note" style="margin-top:8px">' + avL('Days before ', 'วันก่อน ') + avLab(AV.ek, false) + avL(' are locked. Dots mark days with free time.', ' เลือกไม่ได้ จุดคือวันที่มีเวลาว่าง') + '</div>';
+  document.getElementById('av-cal').innerHTML = h;
+}
+function avPick(k) {
+  if (AV.mode === 's') {
+    AV.s0 = k; if (AV.s1 < AV.s0) AV.s1 = AV.s0;
+    AV.mode = 'e'; AV.vy = Math.floor(k / 10000); AV.vm = Math.floor(k / 100) % 100 - 1; avCal();
+  } else { AV.s1 = k; document.getElementById('av-cal').style.display = 'none'; }
+  avRender();
+}
+function avPreset(n) { AV.s0 = AV.ek; AV.s1 = avAdd(AV.ek, n); document.getElementById('av-cal').style.display = 'none'; avRender(); }
+function avMove(n) { AV.vm += n; if (AV.vm < 0) { AV.vm = 11; AV.vy--; } if (AV.vm > 11) { AV.vm = 0; AV.vy++; } avCal(); }
+function avOpen(m) {
+  const w = document.getElementById('av-cal');
+  if (w.style.display !== 'none' && AV.mode === m) { w.style.display = 'none'; }
+  else { AV.mode = m; w.style.display = 'block'; const k = m === 's' ? AV.s0 : AV.s1; AV.vy = Math.floor(k / 10000); AV.vm = Math.floor(k / 100) % 100 - 1; avCal(); }
+  avRender();
+}
+async function avGenerate() {
+  const btn = document.getElementById('av-gen');
+  btn.disabled = true;
+  try {
+    avEarliest();
+    if (AV.s0 < AV.ek) { AV.s0 = AV.ek; if (AV.s1 < AV.s0) AV.s1 = avAdd(AV.s0, 13); }
+    await Promise.all([avLoadSheet(), loadAllData({ silent: true }).catch(() => {})]);
+    avRender();
+    showToast(avL('Message ready', 'สร้างข้อความแล้ว'));
+  } catch (e) {
+    document.getElementById('av-out').value = avL('Could not read the free-time sheet. Check the connection and press Generate again.', 'อ่านชีตเวลาว่างไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วกดสร้างข้อความอีกครั้ง');
+  } finally { btn.disabled = false; }
+}
+function avCopy() {
+  const out = document.getElementById('av-out');
+  if (!out.value.trim()) { showToast(avL('Nothing to copy yet', 'ยังไม่มีข้อความ')); return; }
+  const done = () => showToast(avL('Copied', 'คัดลอกแล้ว'));
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(out.value).then(done).catch(() => { out.select(); document.execCommand('copy'); done(); });
+  else { out.select(); document.execCommand('copy'); done(); }
+}
+function availInit() {
+  try { const p = JSON.parse(localStorage.getItem('poppadi_av_prefs') || '{}'); if (p.L === 1 || p.L === 2) AV.L = p.L; if (p.G === 'E' || p.G === 'T') AV.G = p.G; if (p.F === 'A' || p.F === 'B') AV.F = p.F; } catch (e) {}
+  ['L1', 'L2'].forEach(i => document.getElementById('av-' + i).setAttribute('aria-pressed', i === 'L' + AV.L ? 'true' : 'false'));
+  ['GE', 'GT'].forEach(i => document.getElementById('av-' + i).setAttribute('aria-pressed', i === 'G' + AV.G ? 'true' : 'false'));
+  ['FA', 'FB'].forEach(i => document.getElementById('av-' + i).setAttribute('aria-pressed', i === 'F' + AV.F ? 'true' : 'false'));
+  document.getElementById('av-wed').checked = AV.wed;
+  avEarliest();
+  if (!AV.s0 || AV.s0 < AV.ek) { AV.s0 = AV.ek; AV.s1 = avAdd(AV.ek, 13); }
+  document.getElementById('av-cal').style.display = 'none';
+  avRender();
+  avGenerate();
+}
+
+
 // ─── INIT ─────────────────────────────────────────────────
 function onAppReady() {
   // Clear cache once to force fresh subject data load
-  const cacheVersion = '6.2';
+  const cacheVersion = '6.3';
   if (localStorage.getItem('poppadi_cache_ver') !== cacheVersion) {
     localStorage.removeItem(CACHE_KEY);
     localStorage.setItem('poppadi_cache_ver', cacheVersion);
@@ -11682,6 +11988,7 @@ function showPage(id, btn) {
     setScheduleView(sv);
   }
   if (id === 'audit') renderAuditLog();
+  if (id === 'availability') availInit();
   if (id === 'tutors') {
     // Always re-render tutors when navigating to the page
     // renderTutors() handles all view mode restore, dropdown populate, and button states
@@ -11753,6 +12060,10 @@ initAuth();
   <div onclick="event.stopPropagation()" style="position:absolute;bottom:0;left:0;right:0;background:var(--surface);border-radius:16px 16px 0 0;padding:20px 16px 40px;font-family:'DM Sans',sans-serif">
     <div style="width:36px;height:4px;background:var(--border-strong);border-radius:2px;margin:0 auto 20px"></div>
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+      <button onclick="hideMobileMore();showPage('availability')" style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 8px;background:var(--surface2);border:none;border-radius:12px;cursor:pointer;font-family:'DM Sans',sans-serif">
+        <span style="font-size:24px">◷</span>
+        <span style="font-size:12px;color:var(--text2)" data-en="Availability" data-th="เวลาว่าง">Availability</span>
+      </button>
       <button onclick="hideMobileMore();showPage('makeup')" style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 8px;background:var(--surface2);border:none;border-radius:12px;cursor:pointer;font-family:'DM Sans',sans-serif">
         <span style="font-size:24px">↺</span>
         <span style="font-size:12px;color:var(--text2)" data-en="Makeup" data-th="ชดเชย">Makeup</span>
